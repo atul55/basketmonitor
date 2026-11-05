@@ -106,6 +106,17 @@ plus each open position's size, settlement asset, unrealized cashflow, realized
 cashflow, and combined PnL. Timestamps are stored in UTC; the console and
 charts display local time.
 
+To clear the dashboard's saved history while keeping the database schema,
+stop the monitor and run this from the repository folder:
+
+```powershell
+python .\clear_delta_account_pnl_history.py
+```
+
+The script asks you to type the database filename before deleting its contents.
+Use `python .\clear_delta_account_pnl_history.py --yes` to skip that prompt.
+The history database is cleared; the existing static SVG chart is not deleted.
+
 ### Query the database with Python
 
 The `sqlite3` command-line utility is optional. Python includes SQLite support,
