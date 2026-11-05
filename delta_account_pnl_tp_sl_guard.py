@@ -1426,6 +1426,19 @@ async def monitor_loop():
             try:
                 positions = await get_open_positions(session)
                 pnl_by_asset, details = compute_total_pnl(positions)
+                total_pnl = sum(pnl_by_asset.values())
+
+                if details and trigger_reason is None:
+                    trigger_reason = get_trigger_reason(total_pnl)
+
+                if details and trigger_reason is not None:
+                    await handle_tp_sl_trigger(
+                        session,
+                        positions,
+                        trigger_reason,
+                        total_pnl,
+                    )
+
                 last_traded_prices = await get_open_position_last_traded_prices(
                     session,
                     details,
@@ -1446,7 +1459,6 @@ async def monitor_loop():
                     await send_telegram(session, message)
                     break
 
-                total_pnl = sum(pnl_by_asset.values())
                 print(
                     format_pnl_report(
                         details,
@@ -1492,17 +1504,6 @@ async def monitor_loop():
                     )
                     await send_telegram(session, status_message)
                     last_status_sent = now
-
-                if trigger_reason is None:
-                    trigger_reason = get_trigger_reason(total_pnl)
-
-                if trigger_reason is not None:
-                    await handle_tp_sl_trigger(
-                        session,
-                        positions,
-                        trigger_reason,
-                        total_pnl,
-                    )
 
                 await asyncio.sleep(POLL_INTERVAL_SEC)
 
